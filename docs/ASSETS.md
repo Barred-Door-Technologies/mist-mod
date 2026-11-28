@@ -421,6 +421,59 @@ Add `"movement": "walking"` and it follows on the ground instead. It waits while
 | `wanderWhenIdle` | After the player stands still this many ticks, it strolls to random spots within `radius` blocks of them. Leave it out to have it sit still. |
 
 For a walk cycle, use `"animateWhen": "walking"`: the frames play only while the follower itself is moving, and the first frame (standing) shows when it stops. `orbitWhenIdle`, `height`, and `smoothing` are for flying followers and are ignored when walking. Needs mod 0.9.4 or later; older versions show it flying.
+
+### Layered followers
+
+A follower can be split into parts that animate on their own, all drawn together: a tail that always sways, legs that only move while it walks, wings that flap now and then. It can also have **actions**: one-off animations on a random timer, like rearing up to breathe fire, with particles that come from a point on the model. Needs mod 0.9.5 or later; older versions show the cosmetic's own model, standing still.
+
+Each layer is its own set of models holding only that part, already posed, with every part on the same grid as the full model. Build them by splitting the model and its animation into one export per part. The bake scripts in the project do this from a single Blockbench file.
+
+```json
+{
+  "scale": 1.0,
+  "follower": { "movement": "walking" },
+  "layers": [
+    { "frames": ["mistsmp:cosmetic/follower/<key>_body"] },
+    { "frames": ["mistsmp:cosmetic/follower/<key>_tail_0", "..."], "frameTicks": 1, "play": "loop" },
+    { "frames": ["mistsmp:cosmetic/follower/<key>_legs_0", "..."], "frameTicks": 1, "play": "walking", "restFrames": [0, 5] },
+    { "frames": ["mistsmp:cosmetic/follower/<key>_wings_0", "..."], "frameTicks": 1, "play": "random", "intervalTicks": [100, 300] }
+  ],
+  "actions": [
+    {
+      "frames": ["mistsmp:cosmetic/follower/<key>_fire_0", "..."],
+      "frameTicks": 1,
+      "intervalTicks": [1200, 2400],
+      "requires": "idle",
+      "emitters": [ { "tick": 28, "pos": [7.8, 8.0, 13.0], "dir": [0, 0.08, 1], "strength": 0.5 } ],
+      "particles": [ { "type": "minecraft:flame", "perTick": 4, "speed": 0.16, "spreadDegrees": 10 } ]
+    }
+  ]
+}
+```
+
+Layer fields:
+
+| Field | What it does |
+|---|---|
+| `frames` | The part's models, in order. One model means it never changes. |
+| `frameTicks` | Ticks per frame (20 ticks = 1 second). |
+| `play` | `loop` (always plays), `walking` (plays while the follower walks; when it stops it finishes the step and stands on a rest frame), or `random` (stays on the first frame, then plays once every so often). |
+| `restFrames` | `walking` only: frames where it may stop, like both feet down. Defaults to the first frame. |
+| `intervalTicks` | `random` only: how long it waits between plays, `[shortest, longest]`, picked at random each time. |
+
+Action fields:
+
+| Field | What it does |
+|---|---|
+| `frames`, `frameTicks` | Full models (every part) for the whole action. They replace all the layers while it plays. |
+| `intervalTicks` | How long between plays, `[shortest, longest]`. |
+| `requires` | `idle` (the default: waits until the follower stands still) or `always`. |
+| `emitters` | Where the particles come from on each tick: `tick` (ticks since the action started), `pos` (model pixels, like the model files), `dir` (the direction they fly, in model space), and `strength` (0 to 1, scales the amount). |
+| `particles` | What comes out: `type` (a vanilla particle, or `minecraft:dust` with `color` and `size`), `perTick`, `speed` (blocks per tick), and `spreadDegrees` (how wide the cone is). |
+
+An action starts only when every layer is at its start (loops on their first frame, walking legs on a rest frame, random layers not playing), so the first action frame should match that pose. Loops keep running underneath, so if the action is exactly one loop long it hands back to the loop with no jump. While an action plays the follower stays where it is and keeps facing the same way. If its owner gets far enough away that it teleports, the action stops.
+
+Action particles follow the same rules as other cosmetic particles (the K toggle, 48 blocks, invisible players), except that your own show in first person too.
 ---
 
 ## Aura

@@ -130,6 +130,19 @@ public record ParticleSpec(
         return List.copyOf(specs);
     }
 
+    /**
+     * Parses one entry outside a "particles" list (follower action emitters use this).
+     * @return the entry, or null if it's unusable (logged)
+     */
+    public static ParticleSpec parseEntry(JsonObject p) {
+        try {
+            return parse(p);
+        } catch (Exception e) {
+            LOGGER.warn("Bad particle entry: {}", e.getMessage());
+            return null;
+        }
+    }
+
     private static ParticleSpec parse(JsonObject p) {
         ParticleType<?> type = null;
         CustomParticleSpec custom = null;

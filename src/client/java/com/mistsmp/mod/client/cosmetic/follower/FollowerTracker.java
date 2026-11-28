@@ -1,7 +1,9 @@
 package com.mistsmp.mod.client.cosmetic.follower;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -47,6 +49,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  *
  * state.position is always the model's center (what the renderer draws at). A walking follower's
  * model stands on y = 0, so its center is half a block (times scale) above the ground.
+ *
+ * Layered followers (FollowerAnimation) also tick their layers here. While one of their actions plays,
+ * the follower stays where it is and keeps facing the same way; a teleport or snap cancels the action.
  */
 public final class FollowerTracker {
 
@@ -81,6 +86,8 @@ public final class FollowerTracker {
         Identifier cosmetic;
         CosmeticDefinition definition;
         FollowerSettings settings;
+        /** Layers and actions; null for an ordinary flipbook follower. */
+        FollowerAnimationState animation;
 
         Vec3 position;
         Vec3 previousPosition;
@@ -100,6 +107,9 @@ public final class FollowerTracker {
 
         // Filled during render extraction, read during submit, same frame.
         final ItemStackRenderState item = new ItemStackRenderState();
+        /** Layered followers: one render state per layer drawn this frame (the first layerCount are used). */
+        final List<ItemStackRenderState> layerItems = new ArrayList<>();
+        int layerCount;
         boolean visible;
         double renderX;
         double renderY;
@@ -137,6 +147,8 @@ public final class FollowerTracker {
                 state.cosmetic = cosmetic;
                 state.definition = definition;
                 state.settings = FollowerSettings.from(definition);
+                FollowerAnimation animation = FollowerAnimation.from(definition);
+                state.animation = animation == null ? null : new FollowerAnimationState(animation);
                 // Switching between flying and walking: start over next to the player.
                 if (movementChanged) state.position = null;
             }
@@ -149,6 +161,14 @@ public final class FollowerTracker {
             } else {
                 state.walking = false;
                 stepFlying(state, player);
+            }
+
+            if (state.animation != null && state.position != null && state.previousPosition != null) {
+                boolean followerMoving = state.settings.walks()
+                        ? state.walking
+                        : state.position.subtract(state.previousPosition).horizontalDistanceSqr() > WALKING_SQR;
+                FollowerAnimationState.Burst burst = state.animation.tick(followerMoving);
+                if (burst != null) FollowerEmitters.emit(state, burst);
             }
         }
         STATES.keySet().retainAll(seen);
@@ -181,12 +201,17 @@ public final class FollowerTracker {
         }
 
         if (state.position == null || state.position.distanceToSqr(target) > SNAP_DISTANCE * SNAP_DISTANCE) {
+            if (state.animation != null) state.animation.cancelAction();
             place(state, target, targetYaw);
             return;
         }
 
         state.previousPosition = state.position;
         state.previousYaw = state.yaw;
+        if (state.animation != null && state.animation.actionPlaying()) {
+            // Holds still while an action plays.
+            return;
+        }
         state.position = state.position.lerp(target, s.smoothing());
         state.yaw = Mth.rotLerp(Math.min(1f, s.smoothing() * 2f), state.yaw, targetYaw);
     }
@@ -214,13 +239,19 @@ public final class FollowerTracker {
             return;
         }
 
+        // An action (rearing up, say) plays on the spot: no following or wandering until it ends.
+        boolean holding = state.animation != null && state.animation.actionPlaying();
+
         // Following with hysteresis, like a wolf: start past startDistance, stop inside stopDistance.
         if (!state.following && gap > s.startDistance()) state.following = true;
         if (state.following && gap < s.stopDistance()) state.following = false;
+        if (holding) state.following = false;
 
         Vec3 goal = null;
         double speed = 0;
-        if (state.following) {
+        if (holding) {
+            state.wanderTarget = null;
+        } else if (state.following) {
             state.wanderTarget = null;
             goal = owner;
             // Catch up faster the further behind it is, up to three times walking speed.
@@ -246,7 +277,7 @@ public final class FollowerTracker {
 
         double x = state.position.x;
         double z = state.position.z;
-        float targetYaw = yawTowards(dx, dz);
+        float targetYaw = holding ? state.yaw : yawTowards(dx, dz);
 
         if (goal != null) {
             double gx = goal.x - x;
@@ -337,6 +368,7 @@ public final class FollowerTracker {
      * catches up once they land; a follower that hasn't been placed yet starts at their feet.
      */
     private static void teleportBehind(State state, AbstractClientPlayer player, Level level, double centerLift) {
+        if (state.animation != null) state.animation.cancelAction();
         Vec3 spot = behind(player, state.settings);
         double ground = groundAt(level, spot.x, spot.z, player.getY());
         if (Double.isNaN(ground) || ground == Double.NEGATIVE_INFINITY) {

@@ -22,6 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -61,12 +62,30 @@ public final class FollowerRenderer {
             state.renderYaw = Mth.rotLerp(partialTick, state.previousYaw, state.yaw);
             state.light = LightCoordsUtil.getLightCoords(context.level(), BlockPos.containing(pos));
 
+            state.transform = CosmeticTransform.compute(state.definition, state.owner, partialTick);
+
+            if (state.animation != null) {
+                // Layered: one model per layer (or the action's single model), all at the same transform.
+                // A layer frame missing from the pack is skipped (logged once) rather than replaced by the
+                // whole follower, which would draw a second copy over the other layers.
+                List<Identifier> frames = state.animation.frames();
+                state.layerCount = 0;
+                for (Identifier frame : frames) {
+                    if (!CosmeticModels.exists(frame)) continue;
+                    if (state.layerItems.size() <= state.layerCount) state.layerItems.add(new ItemStackRenderState());
+                    ItemStackRenderState item = state.layerItems.get(state.layerCount);
+                    minecraft.getItemModelResolver().updateForLiving(item, stackFor(frame), ItemDisplayContext.NONE, state.owner);
+                    if (!item.isEmpty()) state.layerCount++;
+                }
+                state.visible = state.layerCount > 0;
+                continue;
+            }
+
             Identifier frame = CosmeticAnimator.currentFrame(state.owner, state.definition);
             if (!frame.equals(state.cosmetic) && !CosmeticModels.exists(frame)) {
                 frame = state.cosmetic;
             }
             minecraft.getItemModelResolver().updateForLiving(state.item, stackFor(frame), ItemDisplayContext.NONE, state.owner);
-            state.transform = CosmeticTransform.compute(state.definition, state.owner, partialTick);
             state.visible = !state.item.isEmpty();
         }
     }
@@ -88,7 +107,13 @@ public final class FollowerRenderer {
             if (state.transform != null) {
                 state.transform.applyTo(poseStack);
             }
-            state.item.submit(poseStack, context.submitNodeCollector(), state.light, OverlayTexture.NO_OVERLAY, 0);
+            if (state.animation != null) {
+                for (int i = 0; i < state.layerCount; i++) {
+                    state.layerItems.get(i).submit(poseStack, context.submitNodeCollector(), state.light, OverlayTexture.NO_OVERLAY, 0);
+                }
+            } else {
+                state.item.submit(poseStack, context.submitNodeCollector(), state.light, OverlayTexture.NO_OVERLAY, 0);
+            }
             poseStack.popPose();
         }
     }
