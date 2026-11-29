@@ -45,6 +45,11 @@ public final class BodyCosmeticLayer extends RenderLayer<AvatarRenderState, Play
                 cosmeticState.mistsmp$getRightBoot(), bootTransform, 0.0F);
         submitOnPart(poseStack, submitNodeCollector, lightCoords, state, model, model.leftLeg,
                 cosmeticState.mistsmp$getLeftBoot(), bootTransform, 0.0F);
+        CosmeticTransform legTransform = cosmeticState.mistsmp$getLegTransform();
+        submitOnPart(poseStack, submitNodeCollector, lightCoords, state, model, model.rightLeg,
+                cosmeticState.mistsmp$getRightLegItem(), legTransform, 0.0F);
+        submitOnPart(poseStack, submitNodeCollector, lightCoords, state, model, model.leftLeg,
+                cosmeticState.mistsmp$getLeftLegItem(), legTransform, 0.0F);
 
         CosmeticTransform gloveTransform = cosmeticState.mistsmp$getGloveTransform();
         boolean slim = state.skin.model() == PlayerModelType.SLIM;

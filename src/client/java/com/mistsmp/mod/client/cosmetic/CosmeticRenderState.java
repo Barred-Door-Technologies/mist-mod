@@ -40,6 +40,15 @@ public interface CosmeticRenderState {
 
     void mistsmp$setBootTransform(CosmeticTransform transform);
 
+    /** LEGS models, drawn on the leg bones by BodyCosmeticLayer. Empty when there are none. */
+    ItemStackRenderState mistsmp$getRightLegItem();
+
+    ItemStackRenderState mistsmp$getLeftLegItem();
+
+    CosmeticTransform mistsmp$getLegTransform();
+
+    void mistsmp$setLegTransform(CosmeticTransform transform);
+
     /** HANDS gloves, drawn on the arm bones by BodyCosmeticLayer. Empty when there are none. */
     ItemStackRenderState mistsmp$getRightGlove();
 

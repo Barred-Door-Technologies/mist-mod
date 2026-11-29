@@ -45,6 +45,15 @@ abstract class HumanoidRenderStateMixin implements CosmeticRenderState {
     private CosmeticTransform mistsmp$bootTransform;
 
     @Unique
+    private final ItemStackRenderState mistsmp$rightLegItem = new ItemStackRenderState();
+
+    @Unique
+    private final ItemStackRenderState mistsmp$leftLegItem = new ItemStackRenderState();
+
+    @Unique
+    private CosmeticTransform mistsmp$legTransform;
+
+    @Unique
     private final ItemStackRenderState mistsmp$rightGlove = new ItemStackRenderState();
 
     @Unique
@@ -112,6 +121,26 @@ abstract class HumanoidRenderStateMixin implements CosmeticRenderState {
     @Override
     public void mistsmp$setBootTransform(CosmeticTransform transform) {
         this.mistsmp$bootTransform = transform;
+    }
+
+    @Override
+    public ItemStackRenderState mistsmp$getRightLegItem() {
+        return mistsmp$rightLegItem;
+    }
+
+    @Override
+    public ItemStackRenderState mistsmp$getLeftLegItem() {
+        return mistsmp$leftLegItem;
+    }
+
+    @Override
+    public CosmeticTransform mistsmp$getLegTransform() {
+        return mistsmp$legTransform;
+    }
+
+    @Override
+    public void mistsmp$setLegTransform(CosmeticTransform transform) {
+        this.mistsmp$legTransform = transform;
     }
 
     @Override

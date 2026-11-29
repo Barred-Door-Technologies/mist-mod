@@ -8,7 +8,7 @@ How to make cosmetics that the Mist SMP client mod can render. Read **General ru
 | [Face](#face) | Always | 3D model (masks, glasses) |
 | [Chest](#chest) | A chestplate is worn | 3D model (backpacks) or a flat armor texture (shirts) |
 | [Hands](#hands) | Always | 3D gloves on both arms |
-| [Legs](#legs) | Leggings are worn | Flat armor texture |
+| [Legs](#legs) | Leggings are worn | 3D pieces on the legs or a flat armor texture |
 | [Feet](#feet) | Boots are worn | 3D boots or a flat armor texture |
 | [Back](#back) | Wings: an elytra is worn. Capes: always | 3D wing model or a cape texture |
 | [Held item](#held-item) | A matching item is in hand | 3D or flat item model |
@@ -229,6 +229,41 @@ textures/item/cosmetic/hands/<key>.png
 ---
 
 ## Legs
+
+Two styles. Use one.
+
+### 3D pieces on the legs
+
+Moss growing up a leg, a strap, a holster: models attached to the leg bones, so they follow walking. Needs mod 0.9.6 or later; older versions show the leggings.
+
+**Files:**
+```
+items/cosmetic/legs/<key>.json
+models/cosmetic/legs/<key>.json
+textures/item/cosmetic/legs/<key>.png
+```
+Optional, for a piece on both legs:
+```
+items/cosmetic/legs/<key>_left.json
+models/cosmetic/legs/<key>_left.json
+```
+
+**Placement:** built on [`feet_reference.json`](reference/feet_reference.json), the same as boots: the leg is `[6,0,6]-[10,12,10]`, the foot at y = 0, the hip at y = 12, the front of the leg toward +Z. The Display tab is ignored.
+
+- `<key>` goes on the **right** leg, where -X is the outside. For a pair, mirror it on X in Blockbench and save it as `<key>_left`.
+- A piece worn on the **left** leg only: build it on the left leg (+X is the outside), save it as `<key>`, and add a definition file:
+
+```json
+{ "legs": { "leg": "left" } }
+```
+at `cosmetics/legs/<key>.json`.
+
+- Sit pieces just outside the leg's surface (at least 0.25 px out), so they clear the skin's outer layer.
+- Flipbook frames each need their own `_left` file, like boots.
+
+If a legs cosmetic has both a model and a texture, the model wins.
+
+### Flat texture
 
 A flat texture painted onto the vanilla leggings shape.
 

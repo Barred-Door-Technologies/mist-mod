@@ -12,6 +12,7 @@ import com.mistsmp.mod.client.cosmetic.FeetCosmetics;
 import com.mistsmp.mod.client.cosmetic.HandsCosmetics;
 import com.mistsmp.mod.client.cosmetic.BodyCosmetics;
 import com.mistsmp.mod.client.cosmetic.HeadCosmetics;
+import com.mistsmp.mod.client.cosmetic.LegsCosmetics;
 
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
@@ -33,6 +34,7 @@ abstract class HumanoidMobRendererMixin {
         BodyCosmetics.apply(entity, state, partialTicks, itemModelResolver);
         BackCosmetics.apply(entity, state, partialTicks, itemModelResolver);
         FeetCosmetics.apply(entity, state, partialTicks, itemModelResolver);
+        LegsCosmetics.apply(entity, state, partialTicks, itemModelResolver);
         FaceCosmetics.apply(entity, state, partialTicks, itemModelResolver);
         HandsCosmetics.apply(entity, state, partialTicks, itemModelResolver);
         ArmorCosmetics.apply(entity, state);
