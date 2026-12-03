@@ -12,12 +12,16 @@
     "HumanoidMobRendererMixin",
     "HumanoidRenderStateMixin",
     "ItemModelResolverMixin",
+    "ItemStackRenderStateAccessor",
+    "LayerRenderStateAccessor",
     "RelicEquipmentLayerMixin",
     "RelicItemFeatureRendererMixin",
     "RelicItemModelResolverMixin",
     "RelicLayerRenderStateMixin",
     "RelicRenderStateMixin",
     "RelicRenderTypesMixin",
+    "ThrownTridentRenderStateMixin",
+    "ThrownTridentRendererMixin",
     "WingsLayerMixin"
   ],
   "injectors": {

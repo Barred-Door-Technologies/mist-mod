@@ -31,8 +31,6 @@ public final class RelicParticles {
     public static final SimpleParticleType SPARK = FabricParticleTypes.simple();
 
     private static final double MAX_DISTANCE = 48.0;
-    private static final float WISPS_PER_SECOND = 1.2F;
-    private static final float SPARKS_PER_SECOND = 0.25F;
 
     /** Height of each worn slot as a fraction of the player's height, and how far from the center it sits. */
     private static final EquipmentSlot[] WORN = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -71,17 +69,19 @@ public final class RelicParticles {
             double forwardX = -Math.sin(yaw);
             double forwardZ = Math.cos(yaw);
             double height = player.getBbHeight();
-            double mainSide = player.getMainArm() == HumanoidArm.RIGHT ? 1.0 : -1.0;
+            boolean mainIsRight = player.getMainArm() == HumanoidArm.RIGHT;
+            double mainSide = mainIsRight ? 1.0 : -1.0;
+            long gameTime = level.getGameTime();
 
-            emitHand(level, random, player.getMainHandItem(), player, mainSide, rightX, rightZ, forwardX, forwardZ, height);
-            emitHand(level, random, player.getOffhandItem(), player, -mainSide, rightX, rightZ, forwardX, forwardZ, height);
+            emitHand(level, random, player.getMainHandItem(), player, mainSide, !mainIsRight, gameTime, rightX, rightZ, forwardX, forwardZ, height);
+            emitHand(level, random, player.getOffhandItem(), player, -mainSide, mainIsRight, gameTime, rightX, rightZ, forwardX, forwardZ, height);
 
             for (int i = 0; i < WORN.length; i++) {
                 ItemStack worn = player.getItemBySlot(WORN[i]);
                 if (!RelicItems.showsEffects(worn)) continue;
                 double angle = random.nextDouble() * Math.PI * 2;
                 double radius = WORN_RADIUS[i];
-                emit(level, random,
+                emit(level, random, RelicEffects.get(RelicItems.relicId(worn)), 0.0,
                         player.getX() + Math.cos(angle) * radius,
                         player.getY() + height * WORN_HEIGHT[i] + (random.nextDouble() - 0.5) * 0.15,
                         player.getZ() + Math.sin(angle) * radius);
@@ -90,23 +90,42 @@ public final class RelicParticles {
     }
 
     private static void emitHand(ClientLevel level, RandomSource random, ItemStack stack, AbstractClientPlayer player, double side,
+                                 boolean leftHand, long gameTime,
                                  double rightX, double rightZ, double forwardX, double forwardZ, double height) {
         if (!RelicItems.showsEffects(stack)) return;
+        RelicEffects.Effects effects = RelicEffects.get(RelicItems.relicId(stack));
+        // The relic's own source point, where it was last drawn. Falls back to the hand when the holder
+        // wasn't drawn (behind the camera, or the relic has no source point).
+        Vec3 source = effects.heldSource() != null ? RelicSources.get(player.getId(), leftHand, gameTime) : null;
+        if (source != null) {
+            emit(level, random, effects, 0.04, source.x, source.y, source.z);
+            return;
+        }
         double x = player.getX() + rightX * 0.38 * side + forwardX * 0.12;
         double y = player.getY() + height * 0.42;
         double z = player.getZ() + rightZ * 0.38 * side + forwardZ * 0.12;
-        emit(level, random,
+        emit(level, random, effects, 0.0,
                 x + (random.nextDouble() - 0.5) * 0.15,
                 y + (random.nextDouble() - 0.5) * 0.25,
                 z + (random.nextDouble() - 0.5) * 0.15);
     }
 
-    private static void emit(ClientLevel level, RandomSource random, double x, double y, double z) {
-        if (roll(WISPS_PER_SECOND, random)) {
-            level.addParticle(WISP, x, y, z,
-                    (random.nextDouble() - 0.5) * 0.01, 0.008 + random.nextDouble() * 0.008, (random.nextDouble() - 0.5) * 0.01);
+    /** spread: random offset around the point, in blocks (a small cloud around a source point). */
+    private static void emit(ClientLevel level, RandomSource random, RelicEffects.Effects effects, double spread,
+                             double x, double y, double z) {
+        x += (random.nextDouble() - 0.5) * spread * 2;
+        y += (random.nextDouble() - 0.5) * spread * 2;
+        z += (random.nextDouble() - 0.5) * spread * 2;
+        if (roll(effects.wispsPerSecond(), random)) {
+            RelicParticle.styleNextWisp(effects.wispColor(), effects.wispSize());
+            try {
+                level.addParticle(WISP, x, y, z,
+                        (random.nextDouble() - 0.5) * 0.01, 0.008 + random.nextDouble() * 0.008, (random.nextDouble() - 0.5) * 0.01);
+            } finally {
+                RelicParticle.clearStyle();
+            }
         }
-        if (roll(SPARKS_PER_SECOND, random)) {
+        if (roll(effects.sparksPerSecond(), random)) {
             level.addParticle(SPARK, x, y, z,
                     (random.nextDouble() - 0.5) * 0.06, 0.03 + random.nextDouble() * 0.04, (random.nextDouble() - 0.5) * 0.06);
         }

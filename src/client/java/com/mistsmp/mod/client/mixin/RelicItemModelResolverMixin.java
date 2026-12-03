@@ -10,6 +10,7 @@ import com.mistsmp.mod.client.relic.RelicRenderState;
 
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +23,10 @@ abstract class RelicItemModelResolverMixin {
     @Inject(method = "appendItemLayers", at = @At("HEAD"))
     private void mistsmp$markRelic(ItemStackRenderState output, ItemStack stack, ItemDisplayContext context, Level level,
                                    ItemOwner owner, int seed, CallbackInfo ci) {
-        if (RelicItems.isRelic(stack)) ((RelicRenderState) output).mistsmp$setRelic(true);
+        if (RelicItems.isRelic(stack)) {
+            RelicRenderState relic = (RelicRenderState) output;
+            relic.mistsmp$setRelic(true);
+            relic.mistsmp$setRelicOwner(RelicItems.relicId(stack), owner instanceof Entity entity ? entity.getId() : -1, context);
+        }
     }
 }

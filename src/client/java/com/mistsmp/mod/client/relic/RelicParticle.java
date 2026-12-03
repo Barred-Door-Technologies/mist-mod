@@ -23,6 +23,23 @@ public final class RelicParticle extends SingleQuadParticle {
 
     private enum Kind { WISP, SPARK }
 
+    /**
+     * The look of the next wisp, from the relic's effects file. Set by RelicParticles right before
+     * level.addParticle, which builds the particle immediately, and cleared right after. Client thread only.
+     */
+    private static float[] nextWispColor;
+    private static float nextWispSize = 1.0F;
+
+    static void styleNextWisp(float[] color, float size) {
+        nextWispColor = color;
+        nextWispSize = size;
+    }
+
+    static void clearStyle() {
+        nextWispColor = null;
+        nextWispSize = 1.0F;
+    }
+
     private final Kind kind;
     private final float maxAlpha;
     private final float baseSize;
@@ -41,11 +58,17 @@ public final class RelicParticle extends SingleQuadParticle {
             this.lifetime = 32 + random.nextInt(16);
             this.friction = 0.96F;
             this.gravity = -0.004F;
-            this.baseSize = 0.10F + random.nextFloat() * 0.05F;
+            this.baseSize = (0.10F + random.nextFloat() * 0.05F) * nextWispSize;
             this.maxAlpha = 0.45F + random.nextFloat() * 0.15F;
-            // Pale mist with the faintest blue, like the server's fog.
-            float shade = 0.86F + random.nextFloat() * 0.08F;
-            this.setColor(shade, shade + 0.02F, Math.min(1.0F, shade + 0.07F));
+            if (nextWispColor != null) {
+                // The relic's own color, with the same small shade variation as the default mist.
+                float shade = 0.94F + random.nextFloat() * 0.06F;
+                this.setColor(nextWispColor[0] * shade, nextWispColor[1] * shade, nextWispColor[2] * shade);
+            } else {
+                // Pale mist with the faintest blue, like the server's fog.
+                float shade = 0.86F + random.nextFloat() * 0.08F;
+                this.setColor(shade, shade + 0.02F, Math.min(1.0F, shade + 0.07F));
+            }
             this.spin = (random.nextFloat() - 0.5F) * 0.06F;
         } else {
             this.lifetime = 10 + random.nextInt(8);

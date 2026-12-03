@@ -8,6 +8,7 @@ import com.mistsmp.mod.client.cosmetic.follower.FollowerRenderer;
 import com.mistsmp.mod.client.cosmetic.follower.FollowerTracker;
 import com.mistsmp.mod.client.cosmetic.particle.CosmeticParticles;
 import com.mistsmp.mod.client.network.ClientNetworking;
+import com.mistsmp.mod.client.relic.RelicEffects;
 import com.mistsmp.mod.client.relic.RelicParticles;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -26,6 +27,7 @@ public class MistModClient implements ClientModInitializer {
         MistKeys.init();
         FollowerRenderer.init();
         RelicParticles.init();
+        RelicEffects.init();
 
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> {
             if (renderer instanceof AvatarRenderer<?> avatar) {

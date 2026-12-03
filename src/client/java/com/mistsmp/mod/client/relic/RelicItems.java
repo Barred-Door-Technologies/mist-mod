@@ -25,6 +25,7 @@ public final class RelicItems {
 
     /** Custom data is immutable and shared between copies of a stack, so the answer can be cached. Client thread only. */
     private static final Map<CustomData, State> CACHE = new WeakHashMap<>();
+    private static final Map<CustomData, String> IDS = new WeakHashMap<>();
 
     private RelicItems() {
     }
@@ -37,6 +38,16 @@ public final class RelicItems {
     /** True when the relic should show its particles. A Bag of Holding only does while it's collecting. */
     public static boolean showsEffects(ItemStack stack) {
         return state(stack) == State.RELIC;
+    }
+
+    /** The relic's id (for example "poseidons_fork"), or null if the stack is not a relic. */
+    public static String relicId(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return null;
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        if (data == null || data.isEmpty()) return null;
+        String id = IDS.computeIfAbsent(data, d -> d.copyTag().getCompound(PAPER_VALUES)
+                .flatMap(values -> values.getString(RELIC_KEY)).orElse(""));
+        return id.isEmpty() ? null : id;
     }
 
     private static State state(ItemStack stack) {

@@ -2,6 +2,9 @@ package com.mistsmp.mod.client.network;
 
 import lombok.extern.slf4j.Slf4j;
 
+import com.mistsmp.mod.client.relic.RelicProjectiles;
+import com.mistsmp.mod.client.relic.RelicSources;
+import com.mistsmp.mod.network.RelicProjectilesPayload;
 import com.mistsmp.mod.client.cosmetic.LoadoutCache;
 import com.mistsmp.mod.network.HelloPayload;
 import com.mistsmp.mod.network.LoadoutsPayload;
@@ -25,44 +28,53 @@ import net.fabricmc.loader.api.FabricLoader;
 @Slf4j(topic = "mistsmp")
 public final class ClientNetworking {
 
-	private ClientNetworking() {
-	}
+    private ClientNetworking() {
+    }
 
-	public static void init() {
-		PayloadTypeRegistry.serverboundPlay().register(HelloPayload.TYPE, HelloPayload.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(WelcomePayload.TYPE, WelcomePayload.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(LoadoutsPayload.TYPE, LoadoutsPayload.CODEC);
+    public static void init() {
+        PayloadTypeRegistry.serverboundPlay().register(HelloPayload.TYPE, HelloPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(WelcomePayload.TYPE, WelcomePayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(LoadoutsPayload.TYPE, LoadoutsPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(RelicProjectilesPayload.TYPE, RelicProjectilesPayload.CODEC);
 
-		// Step 2: only speak once the server has registered our channel.
-		ServerboundPlayChannelEvents.REGISTER.register((listener, sender, client, channels) -> {
-			if (channels.contains(HelloPayload.TYPE.id()) && ClientSession.markHelloSent()) {
-				sender.sendPacket(new HelloPayload(MistProtocol.PROTOCOL_VERSION, modVersion()));
-			}
-		});
+        // Step 2: only speak once the server has registered our channel.
+        ServerboundPlayChannelEvents.REGISTER.register((listener, sender, client, channels) -> {
+            if (channels.contains(HelloPayload.TYPE.id()) && ClientSession.markHelloSent()) {
+                sender.sendPacket(new HelloPayload(MistProtocol.PROTOCOL_VERSION, modVersion()));
+            }
+        });
 
-		ClientPlayNetworking.registerGlobalReceiver(WelcomePayload.TYPE, (payload, context) -> {
-			ClientSession.markWelcomed();
-			log.info("Mist SMP server accepted client (server protocol {})", payload.serverProtocolVersion());
-		});
+        ClientPlayNetworking.registerGlobalReceiver(WelcomePayload.TYPE, (payload, context) -> {
+            ClientSession.markWelcomed();
+            log.info("Mist SMP server accepted client (server protocol {})", payload.serverProtocolVersion());
+        });
 
-		ClientPlayNetworking.registerGlobalReceiver(LoadoutsPayload.TYPE, (payload, context) -> {
-			if (!ClientSession.isWelcomed()) {
-				return;
-			}
-			LoadoutCache.apply(payload);
+        ClientPlayNetworking.registerGlobalReceiver(LoadoutsPayload.TYPE, (payload, context) -> {
+            if (!ClientSession.isWelcomed()) {
+                return;
+            }
+            LoadoutCache.apply(payload);
             log.info("Applied loadouts: replaceAll={}, entries={}", payload.replaceAll(), payload.entries().size());
-		});
+        });
 
-		ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> {
-			ClientSession.reset();
-			LoadoutCache.clear();
-		});
-	}
+        ClientPlayNetworking.registerGlobalReceiver(RelicProjectilesPayload.TYPE, (payload, context) -> {
+            if (ClientSession.isWelcomed()) {
+                RelicProjectiles.apply(payload);
+            }
+        });
 
-	private static String modVersion() {
-		return FabricLoader.getInstance()
-				.getModContainer("mistsmp")
-				.map(container -> container.getMetadata().getVersion().getFriendlyString())
-				.orElse("unknown");
-	}
+        ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> {
+            ClientSession.reset();
+            LoadoutCache.clear();
+            RelicProjectiles.clear();
+            RelicSources.clear();
+        });
+    }
+
+    private static String modVersion() {
+        return FabricLoader.getInstance()
+                .getModContainer("mistsmp")
+                .map(container -> container.getMetadata().getVersion().getFriendlyString())
+                .orElse("unknown");
+    }
 }
