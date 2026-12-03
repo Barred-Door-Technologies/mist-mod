@@ -4,11 +4,13 @@ import lombok.extern.slf4j.Slf4j;
 
 import com.mistsmp.mod.client.relic.RelicProjectiles;
 import com.mistsmp.mod.client.relic.RelicSources;
+import com.mistsmp.mod.client.waystone.WaystoneBlocks;
 import com.mistsmp.mod.network.RelicProjectilesPayload;
 import com.mistsmp.mod.client.cosmetic.LoadoutCache;
 import com.mistsmp.mod.network.HelloPayload;
 import com.mistsmp.mod.network.LoadoutsPayload;
 import com.mistsmp.mod.network.MistProtocol;
+import com.mistsmp.mod.network.WaystonesPayload;
 import com.mistsmp.mod.network.WelcomePayload;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -36,6 +38,7 @@ public final class ClientNetworking {
         PayloadTypeRegistry.clientboundPlay().register(WelcomePayload.TYPE, WelcomePayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(LoadoutsPayload.TYPE, LoadoutsPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(RelicProjectilesPayload.TYPE, RelicProjectilesPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(WaystonesPayload.TYPE, WaystonesPayload.CODEC);
 
         // Step 2: only speak once the server has registered our channel.
         ServerboundPlayChannelEvents.REGISTER.register((listener, sender, client, channels) -> {
@@ -63,11 +66,18 @@ public final class ClientNetworking {
             }
         });
 
+        ClientPlayNetworking.registerGlobalReceiver(WaystonesPayload.TYPE, (payload, context) -> {
+            if (ClientSession.isWelcomed()) {
+                WaystoneBlocks.apply(payload);
+            }
+        });
+
         ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> {
             ClientSession.reset();
             LoadoutCache.clear();
             RelicProjectiles.clear();
             RelicSources.clear();
+            WaystoneBlocks.clear();
         });
     }
 

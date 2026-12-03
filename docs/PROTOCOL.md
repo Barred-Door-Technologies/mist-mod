@@ -4,7 +4,7 @@ This is the contract between `mist-plugin` (Paper, server) and `mist-mod` (Fabri
 Both sides implement it by hand: Paper hands plugins raw `byte[]`, Fabric uses typed codecs.
 Change this file and both implementations together.
 
-Current protocol version: **3**
+Current protocol version: **4**
 
 ## Principles
 
@@ -100,6 +100,20 @@ Thrown tridents that are relics. The game never sends a thrown trident's item to
 | relicId | String (the relic's id, for example `poseidons_fork`) |
 
 The mod keeps the mapping until it disconnects (entity ids are not reused within a session) and draws the relic's `thrownModel` from its effects file (see ASSETS.md, Relics).
+
+### `mistsmp:waystones` (server to client, mod 0.9.8+)
+
+Lodestones that are waystones, in the player's current world. The mod stops drawing those lodestones and their block outline, so only the waystone model (a display entity the plugin places on the lodestone) shows. On the server they stay lodestones: collision, mining, and drops are unchanged. Only sent to players who are welcomed and have registered the channel; older mods never get it and see the lodestone under the model.
+
+| Field | Type |
+|---|---|
+| replaceAll | Boolean |
+| addedCount | VarInt (at most 4096) |
+| x, y, z | VarInt each, repeated `addedCount` times |
+| removedCount | VarInt (at most 4096) |
+| x, y, z | VarInt each, repeated `removedCount` times |
+
+The plugin sends `replaceAll = true` with every waystone in the world right after welcome and after each world change (split into more messages, the rest with `replaceAll = false`, if there are over 4096), then one message per waystone placed or broken. The mod clears the list on disconnect.
 
 ## Slots
 
