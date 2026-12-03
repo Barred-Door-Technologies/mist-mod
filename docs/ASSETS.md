@@ -397,7 +397,7 @@ A small model that goes everywhere with the player. One per player. It either **
 
 - Flying: center the model on `(8, 8, 8)`.
 - Walking: center it on x and z = 8, with its feet on the bottom of the grid (y = 0).
-Optional settings, in `cosmetics/follower/<key>.json` (distances in blocks):
+  Optional settings, in `cosmetics/follower/<key>.json` (distances in blocks):
 
 ```json
 {
@@ -635,3 +635,25 @@ All the fields in the table above work, plus these. Every one is optional except
 | `maxAlive` | Most of this entry's particles that can exist at once for one player. Default 40, at most 100. |
 
 Custom particles need mod 0.9.2 or later. A texture name that doesn't match a file is skipped (the rest of the aura still shows) and logged in the game's `latest.log`.
+
+## Relics
+
+Per-relic effects (mod 0.9.7). Optional; a relic with no file keeps the default look: pale mist and gold sparks at the hand, and the vanilla trident when thrown.
+
+**File:** `assets/mistsmp/relics/<relic id>.json`, for example `relics/poseidons_fork.json`:
+
+```json
+{
+  "particles": {
+    "wisp":  { "color": "#A5CEF2", "size": 0.6, "perSecond": 1.6 },
+    "spark": { "perSecond": 0.25 },
+    "source": { "held": [0.70, 0.70, 0.5], "throwing": [0.30, 0.30, 0.5] }
+  },
+  "thrownModel": "mistsmp:poseidons_fork_thrown"
+}
+```
+
+- `wisp.color`: hex color of the mist. `size`: 1 is the default size. `perSecond`: how many a second (default 1.2). `spark.perSecond`: gold sparks a second (default 0.25).
+- `source`: where on the held item the particles start, as a fraction of the item model's bounds (0 to 1 on x, y, z). `held` is for the normal model, `throwing` for the model shown while charging a throw. Leave it out and particles start at the hand. Only works in third person; your own relic's particles are never shown in first person.
+- `thrownModel`: an item model (`items/<path>.json`) drawn instead of a thrown trident. Build it with the head toward -Y and the point the trident flies from on (8, 8, 8), at 1 unit = 1/16 block.
+- Relic models are baked with `relic_model.py` (in the Project), which writes this file too.

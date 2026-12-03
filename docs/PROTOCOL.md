@@ -89,6 +89,18 @@ In a delta, each listed player's entry fully replaces that player's previous loa
 
 Clients skip unknown slot ids and unparseable cosmetic ids instead of failing, so the server can add slots without breaking older clients in the same protocol version.
 
+### `mistsmp:relic_projectiles` (server to client, mod 0.9.7+)
+
+Thrown tridents that are relics. The game never sends a thrown trident's item to clients, so the plugin names them. Sent when a player starts tracking a thrown trident whose item is a relic. Only sent to players who are welcomed and have registered the channel; older mods never get it.
+
+| Field | Type |
+|---|---|
+| count | VarInt (at most 256) |
+| entityId | VarInt, repeated `count` times with relicId |
+| relicId | String (the relic's id, for example `poseidons_fork`) |
+
+The mod keeps the mapping until it disconnects (entity ids are not reused within a session) and draws the relic's `thrownModel` from its effects file (see ASSETS.md, Relics).
+
 ## Slots
 
 | Wire id | Slot | Renders when |
