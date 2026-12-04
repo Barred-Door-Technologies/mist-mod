@@ -7,6 +7,7 @@ import com.mistsmp.mod.client.cosmetic.def.CosmeticDefinitions;
 import com.mistsmp.mod.client.cosmetic.follower.FollowerRenderer;
 import com.mistsmp.mod.client.cosmetic.follower.FollowerTracker;
 import com.mistsmp.mod.client.cosmetic.particle.CosmeticParticles;
+import com.mistsmp.mod.client.cosmetic.particle.WaystoneParticles;
 import com.mistsmp.mod.client.network.ClientNetworking;
 import com.mistsmp.mod.client.relic.RelicEffects;
 import com.mistsmp.mod.client.relic.RelicParticles;
@@ -30,6 +31,7 @@ public class MistModClient implements ClientModInitializer {
         RelicParticles.init();
         RelicEffects.init();
         WaystoneBlocks.init();
+        WaystoneParticles.init();
 
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> {
             if (renderer instanceof AvatarRenderer<?> avatar) {
@@ -42,6 +44,7 @@ public class MistModClient implements ClientModInitializer {
             FollowerTracker.tick(client.level);
             CosmeticParticles.tick(client);
             RelicParticles.tick(client);
+            WaystoneParticles.tick(client);
         });
     }
 }

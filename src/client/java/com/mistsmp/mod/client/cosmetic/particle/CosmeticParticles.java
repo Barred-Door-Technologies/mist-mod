@@ -317,7 +317,7 @@ public final class CosmeticParticles {
     }
 
     /** ring, sphere, column, or a random cloud of radius spread around a point (followers and body areas). */
-    private static Vec3 aroundPoint(Vec3 point, ParticleSpec.Shape shape, double spread, RandomSource random) {
+    static Vec3 aroundPoint(Vec3 point, ParticleSpec.Shape shape, double spread, RandomSource random) {
         return switch (shape) {
             case RING -> {
                 double angle = random.nextDouble() * Math.PI * 2;

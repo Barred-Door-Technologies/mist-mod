@@ -11,7 +11,7 @@ Current protocol version: **4**
 - The server is the only source of truth. The client renders what it is told and never decides what a player owns.
 - The mod is inert unless the server registers the `mistsmp:hello` channel. On any other server it sends nothing.
 - No secrets, tokens or credentials ever cross this channel or live in the mod. This repo is public.
-- The protocol version changes only when the wire format changes in a way older clients cannot read. Rendering or asset changes do not bump it.
+- The protocol version changes when the wire format changes in a way older clients cannot read, or when the server depends on a new client feature to look right (4: waystones, which show a bare lodestone under the model on older mods). Other rendering or asset changes do not bump it.
 
 ## Channel registration
 
@@ -52,7 +52,7 @@ All multi-byte integers are big-endian (Netty default).
 
 | Field | Type | Notes                                      |
 |---|---|--------------------------------------------|
-| protocolVersion | VarInt | The mod's protocol version, currently `2` |
+| protocolVersion | VarInt | The mod's protocol version, currently `4` |
 | modVersion | String | e.g. `0.9.0`, for logging and support only |
 
 ### `mistsmp:welcome` (server to client)
@@ -103,17 +103,17 @@ The mod keeps the mapping until it disconnects (entity ids are not reused within
 
 ### `mistsmp:waystones` (server to client, mod 0.9.8+)
 
-Lodestones that are waystones, in the player's current world. The mod stops drawing those lodestones and their block outline, so only the waystone model (a display entity the plugin places on the lodestone) shows. On the server they stay lodestones: collision, mining, and drops are unchanged. Only sent to players who are welcomed and have registered the channel; older mods never get it and see the lodestone under the model.
+Lodestones that are waystones, in the player's current world, with each one's particle color. The mod stops drawing those lodestones and their block outline, so only the waystone model (a display entity the plugin places on the lodestone) shows, and draws the waystone particles itself (see ASSETS.md, Waystones). On the server they stay lodestones: collision, mining, and drops are unchanged. Only sent to players who are welcomed and have registered the channel. Protocol 4 exists for this message: older mods would show a bare lodestone inside every waystone, so the server turns them away.
 
 | Field | Type |
 |---|---|
 | replaceAll | Boolean |
 | addedCount | VarInt (at most 4096) |
-| x, y, z | VarInt each, repeated `addedCount` times |
+| x, y, z, color | VarInt each, then String (`#RRGGBB`, or empty for the default color), repeated `addedCount` times |
 | removedCount | VarInt (at most 4096) |
 | x, y, z | VarInt each, repeated `removedCount` times |
 
-The plugin sends `replaceAll = true` with every waystone in the world right after welcome and after each world change (split into more messages, the rest with `replaceAll = false`, if there are over 4096), then one message per waystone placed or broken. The mod clears the list on disconnect.
+The plugin sends `replaceAll = true` with every waystone in the world right after welcome and after each world change (split into more messages, the rest with `replaceAll = false`, if there are over 4096), then one message per waystone placed, broken, or recolored. A recolor is an add for a waystone the mod already has; it replaces the color. The mod clears the list on disconnect.
 
 ## Slots
 

@@ -657,3 +657,19 @@ Per-relic effects (mod 0.9.7). Optional; a relic with no file keeps the default 
 - `source`: where on the held item the particles start, as a fraction of the item model's bounds (0 to 1 on x, y, z). `held` is for the normal model, `throwing` for the model shown while charging a throw. Leave it out and particles start at the hand. Only works in third person; your own relic's particles are never shown in first person.
 - `thrownModel`: an item model (`items/<path>.json`) drawn instead of a thrown trident. Build it with the head toward -Y and the point the trident flies from on (8, 8, 8), at 1 unit = 1/16 block.
 - Relic models are baked with `relic_model.py` (in the Project), which writes this file too.
+
+## Waystones
+
+The waystone particles are drawn by the mod from `assets/mistsmp/waystone/particles.json` (mod 0.9.8+). The server sends no particles for waystones.
+
+```json
+{
+  "defaultColor": "#B98CFF",
+  "particles": [ { "texture": "mistsmp:cosmetic/mote", "color": "$tint", "...": "..." } ]
+}
+```
+
+- `particles`: entries in the custom particle format (see Custom particles). Only custom entries (with `texture` or `textures`) are used.
+- Positions are measured from the bottom center of the lodestone: `offset` moves the spawn point (x, up, z), and `spread` with `shape` spreads it around that point.
+- `"color": "$tint"` uses the color the owner picked with Waystone Colors, or `defaultColor` when they haven't picked one.
+- Particles show within 32 blocks and follow the player's Particles setting. Changes show after F3+T.
