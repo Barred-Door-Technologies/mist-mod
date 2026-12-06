@@ -12,6 +12,7 @@ import com.mistsmp.mod.client.network.ClientNetworking;
 import com.mistsmp.mod.client.relic.RelicEffects;
 import com.mistsmp.mod.client.relic.RelicParticles;
 import com.mistsmp.mod.client.waystone.WaystoneBlocks;
+import com.mistsmp.mod.client.cosmetic.particle.EmitterParticles;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -32,6 +33,7 @@ public class MistModClient implements ClientModInitializer {
         RelicEffects.init();
         WaystoneBlocks.init();
         WaystoneParticles.init();
+        EmitterParticles.init();
 
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> {
             if (renderer instanceof AvatarRenderer<?> avatar) {
@@ -45,6 +47,7 @@ public class MistModClient implements ClientModInitializer {
             CosmeticParticles.tick(client);
             RelicParticles.tick(client);
             WaystoneParticles.tick(client);
+            EmitterParticles.tick(client);
         });
     }
 }

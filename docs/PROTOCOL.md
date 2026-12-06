@@ -2,9 +2,9 @@
 
 This is the contract between `mist-plugin` (Paper, server) and `mist-mod` (Fabric, client).
 Both sides implement it by hand: Paper hands plugins raw `byte[]`, Fabric uses typed codecs.
-Change this file and both implementations together.
+Change this file and both implementations together. src/main/java/com/mistsmp/mod/network/MistProtocol.java
 
-Current protocol version: **4**
+Current protocol version: **5**
 
 ## Principles
 
@@ -103,7 +103,13 @@ The mod keeps the mapping until it disconnects (entity ids are not reused within
 
 ### `mistsmp:waystones` (server to client, mod 0.9.8+)
 
-Lodestones that are waystones, in the player's current world, with each one's particle color. The mod stops drawing those lodestones and their block outline, so only the waystone model (a display entity the plugin places on the lodestone) shows, and draws the waystone particles itself (see ASSETS.md, Waystones). On the server they stay lodestones: collision, mining, and drops are unchanged. Only sent to players who are welcomed and have registered the channel. Protocol 4 exists for this message: older mods would show a bare lodestone inside every waystone, so the server turns them away.
+Lodestones that are waystones, in the player's current world, with each one's particle color. 
+The mod stops drawing those lodestones and their block outline, so only the waystone model 
+(a display entity the plugin places on the lodestone) shows, and draws the waystone particles itself 
+(see ASSETS.md, Waystones). On the server they stay lodestones: collision, mining, and drops are unchanged. 
+Only sent to players who are welcomed and have registered the channel. 
+Protocol 4 exists for this message: older mods would show a bare lodestone inside every waystone, so the server turns them away.
+5: spawn ward particles, which older mods don't draw)****
 
 | Field | Type |
 |---|---|
@@ -114,6 +120,26 @@ Lodestones that are waystones, in the player's current world, with each one's pa
 | x, y, z | VarInt each, repeated `removedCount` times |
 
 The plugin sends `replaceAll = true` with every waystone in the world right after welcome and after each world change (split into more messages, the rest with `replaceAll = false`, if there are over 4096), then one message per waystone placed, broken, or recolored. A recolor is an add for a waystone the mod already has; it replaces the color. The mod clears the list on disconnect.
+
+### `mistsmp:emitters` (server to client, mod 0.9.9+)
+
+Blocks in the player's current world that give off mod-drawn particles, each with the name of its emitter 
+file (`assets/mistsmp/emitters/<id>.json`, see ASSETS.md). Spawn wards are the first user. 
+Only sent to players who are welcomed and have registered the channel. 
+Protocol 5 exists for this message: older mods would show spawn wards without their particles.
+
+| Field | Type |
+|---|---|
+| replaceAll | Boolean |
+| addedCount | VarInt (at most 4096) |
+| x, y, z, id | VarInt each, then String (at most 64 characters), repeated `addedCount` times |
+| removedCount | VarInt (at most 4096) |
+| x, y, z | VarInt each, repeated `removedCount` times |
+
+The plugin sends `replaceAll = true` with every emitter block in the world right after welcome and 
+after each world change (split into more messages, the rest with `replaceAll = false`, if there are over 4096), 
+then one message per block added or removed. An add for a block the mod already has replaces its emitter. 
+The mod clears the list on disconnect.
 
 ## Slots
 

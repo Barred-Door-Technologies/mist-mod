@@ -12,6 +12,8 @@ import com.mistsmp.mod.network.LoadoutsPayload;
 import com.mistsmp.mod.network.MistProtocol;
 import com.mistsmp.mod.network.WaystonesPayload;
 import com.mistsmp.mod.network.WelcomePayload;
+import com.mistsmp.mod.network.EmittersPayload;
+import com.mistsmp.mod.client.cosmetic.particle.EmitterParticles;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -39,6 +41,7 @@ public final class ClientNetworking {
         PayloadTypeRegistry.clientboundPlay().register(LoadoutsPayload.TYPE, LoadoutsPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(RelicProjectilesPayload.TYPE, RelicProjectilesPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(WaystonesPayload.TYPE, WaystonesPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(EmittersPayload.TYPE, EmittersPayload.CODEC);
 
         // Step 2: only speak once the server has registered our channel.
         ServerboundPlayChannelEvents.REGISTER.register((listener, sender, client, channels) -> {
@@ -72,12 +75,19 @@ public final class ClientNetworking {
             }
         });
 
+        ClientPlayNetworking.registerGlobalReceiver(EmittersPayload.TYPE, (payload, context) -> {
+            if (ClientSession.isWelcomed()) {
+                EmitterParticles.apply(payload);
+            }
+        });
+
         ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> {
             ClientSession.reset();
             LoadoutCache.clear();
             RelicProjectiles.clear();
             RelicSources.clear();
             WaystoneBlocks.clear();
+            EmitterParticles.clear();
         });
     }
 
