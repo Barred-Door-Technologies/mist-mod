@@ -44,6 +44,8 @@ import net.minecraft.world.phys.Vec3;
  * are placed on the body and turn with it: face, back, wings (across the wing span behind the
  * shoulders), legs, and hand (the hand holding a HELD cosmetic's item, otherwise the main hand).
  * While gliding with an elytra the body lies along the look direction, and these areas tilt with it.
+ * hat sits at the top center of the head and turns and tilts with the head itself (yaw and pitch),
+ * so a point on a hat model (a pom-pom, a feather) stays on it; its offset is in head space.
  * An entry with no area uses its slot's default (defaultArea).
  *
  * Spawn shapes:
@@ -54,7 +56,8 @@ import net.minecraft.world.phys.Vec3;
  *   column  body, feet, and head: around the player at any height from the feet to the head;
  *           other areas and followers: around a circle of radius spread, up to spread above or below
  *
- * offset is relative to the player's body: [right, up, forward], in blocks.
+ * offset is relative to the player's body: [right, up, forward], in blocks. For hat it is relative to the
+ * head instead, from the top center of the head, and scales with the player.
  */
 public final class CosmeticParticles {
 
@@ -220,11 +223,17 @@ public final class CosmeticParticles {
             case WINGS -> Frame.of(player).point(0, 0.85, -0.3);
             case LEGS -> Frame.of(player).point(0, 0.4, 0);
             case HAND -> Frame.of(player).point(0.38 * side, 0.76, 0.12);
+            case HAT -> HeadFrame.of(player).point(0, 0, 0);
         };
     }
 
     private static Vec3 spawnPosition(AbstractClientPlayer player, Vec3 anchor, ParticleSpec spec,
                                       ParticleSpec.Area area, double side, RandomSource random) {
+        if (anchor == null && area == ParticleSpec.Area.HAT) {
+            // Offset in head space, then the shape around that point (random is a small cloud of radius spread).
+            Vec3 point = HeadFrame.of(player).point(spec.offsetX(), spec.offsetY(), spec.offsetZ());
+            return aroundPoint(point, spec.shape(), spec.spread(), random);
+        }
         Frame frame = Frame.of(player);
         Vec3 offset = frame.direction(spec.offsetX(), spec.offsetY(), spec.offsetZ());
 
@@ -311,8 +320,8 @@ public final class CosmeticParticles {
                     symmetric(0.15 + spread, random));
             case HAND -> frame.point(0.38 * side + symmetric(spread, random), 0.76 + symmetric(spread, random),
                     0.12 + symmetric(spread, random));
-            // round areas never reach here
-            case BODY, FEET, HEAD -> frame.point(0, 0.9, 0);
+            // round areas and hat never reach here
+            case BODY, FEET, HEAD, HAT -> frame.point(0, 0.9, 0);
         };
     }
 
@@ -379,6 +388,41 @@ public final class CosmeticParticles {
 
         Vec3 direction(double rightBlocks, double upBlocks, double forwardBlocks) {
             return right.scale(rightBlocks).add(up.scale(upBlocks)).add(forward.scale(forwardBlocks));
+        }
+    }
+
+    /**
+     * The head's axes, for the hat area: turns with the head's yaw and tilts with its pitch, pivoting at
+     * the neck like the player model. point(0, 0, 0) is the top center of the head.
+     *
+     * The neck is found from the eye position, so it follows crouching, swimming, and gliding without
+     * special cases. Sizes are a standard player head (8 pixels, 0.5 blocks) times the player's scale.
+     */
+    private record HeadFrame(Vec3 top, Vec3 right, Vec3 up, Vec3 forward, double scale) {
+
+        /** Eyes sit 0.12 blocks above the neck pivot on a standing player (1.62 vs 1.5). */
+        private static final double EYE_ABOVE_NECK = 0.12;
+        private static final double HEAD_HEIGHT = 0.5;
+
+        static HeadFrame of(AbstractClientPlayer player) {
+            double yaw = Math.toRadians(player.getYHeadRot());
+            double pitch = Math.toRadians(player.getXRot());
+            double scale = player.getScale();
+            // Same right / facing as Frame; pitch is positive looking down, which tips the top of the head forward.
+            Vec3 right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
+            Vec3 facing = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
+            Vec3 forward = facing.scale(Math.cos(pitch)).add(UP.scale(-Math.sin(pitch)));
+            Vec3 up = UP.scale(Math.cos(pitch)).add(facing.scale(Math.sin(pitch)));
+
+            Vec3 neck = player.getEyePosition().subtract(0, EYE_ABOVE_NECK * scale, 0);
+            Vec3 top = neck.add(up.scale(HEAD_HEIGHT * scale));
+            return new HeadFrame(top, right, up, forward, scale);
+        }
+
+        Vec3 point(double rightBlocks, double upBlocks, double forwardBlocks) {
+            return top.add(right.scale(rightBlocks * scale))
+                    .add(up.scale(upBlocks * scale))
+                    .add(forward.scale(forwardBlocks * scale));
         }
     }
 }

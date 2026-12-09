@@ -68,7 +68,7 @@ public record ParticleSpec(
     private static final int DEFAULT_COLOR = 0xFFFFFF;
 
     public enum Area {
-        BODY, FEET, HEAD, FACE, BACK, WINGS, LEGS, HAND;
+        BODY, FEET, HEAD, FACE, BACK, WINGS, LEGS, HAND, HAT;
 
         /** @return null when missing or unknown; the spawner then uses the slot's default area. */
         static Area parse(String value) {

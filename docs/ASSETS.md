@@ -548,11 +548,11 @@ Each entry in `particles` is one effect, and a cosmetic can have several. Any sl
 | `size` | Dust only, 0.01 to 4. |
 | `perSecond` | How many spawn each second, up to 40. Fractions work: 0.5 is one every two seconds. |
 | `spread` | How far from the center a particle can appear, in blocks. |
-| `area` | Where on the player they appear. `body` (around the whole player), `feet` (a ring at the feet), and `head` (a halo above) are centered on the player. `face` (in front of the face), `back` (behind the shoulders), `wings` (across the wing span behind the back), `legs`, and `hand` (the hand holding a held cosmetic's item, otherwise the main hand) sit on the body and turn with it, and tilt with the player while gliding. Leave it out to use the slot's own spot: head for head, face for face, body for chest and aura, legs for legs, feet for feet, wings for wings (back for capes), and hand for held items. Followers always use the follower. |
+| `area` | Where on the player they appear. `body` (around the whole player), `feet` (a ring at the feet), and `head` (a halo above) are centered on the player. `face` (in front of the face), `back` (behind the shoulders), `wings` (across the wing span behind the back), `legs`, and `hand` (the hand holding a held cosmetic's item, otherwise the main hand) sit on the body and turn with it, and tilt with the player while gliding. `hat` is the top center of the head and turns and tilts with the head itself, so particles can come off one spot on a hat (a pom-pom, a feather); its `offset` is measured from there along the head, not the body. Needs mod 1.0.0; older versions use the head halo instead. Leave it out to use the slot's own spot: head for head, face for face, body for chest and aura, legs for legs, feet for feet, wings for wings (back for capes), and hand for held items. Followers always use the follower. |
 | `velocity` | Drift in blocks per tick, `[x, y, z]`. Some particles add their own drift on top. |
 | `when` | `always`, `moving`, `sprinting`, `flying`, or `idle`. |
 | `burst` | How many appear together each time one is due, 1 to 8. |
-| `offset` | Moves the spawn point, in blocks, relative to the player's body: `[right, up, forward]`. `[0, 0, -0.3]` is always behind the player, whichever way they face. |
+| `offset` | Moves the spawn point, in blocks, relative to the player's body: `[right, up, forward]`. `[0, 0, -0.3]` is always behind the player, whichever way they face. With `area` `hat` it is relative to the head instead, from the top center of the head. |
 | `shape` | Where in the area they appear:
 
 If you aren't comfortable writing this file, describe the effect (particle, color, how dense, and when) and staff will write it.
