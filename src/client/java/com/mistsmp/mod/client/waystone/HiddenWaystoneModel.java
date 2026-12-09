@@ -11,7 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** The lodestone model, drawing nothing where the lodestone is a waystone (see WaystoneBlocks). */
+/** The waxed copper grate model, drawing nothing where the grate is a waystone (see WaystoneBlocks). */
 final class HiddenWaystoneModel extends WrapperBlockStateModel {
 
     HiddenWaystoneModel(BlockStateModel wrapped) {
@@ -27,7 +27,7 @@ final class HiddenWaystoneModel extends WrapperBlockStateModel {
         super.emitQuads(emitter, level, pos, state, random, cullTest);
     }
 
-    /** No shared geometry for a hidden lodestone, so a cached mesh of a visible one is never reused for it. */
+    /** No shared geometry for a hidden grate, so a cached mesh of a visible one is never reused for it. */
     @Override
     public Object createGeometryKey(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random) {
         return WaystoneBlocks.contains(pos) ? null : super.createGeometryKey(level, pos, state, random);

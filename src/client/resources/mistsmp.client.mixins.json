@@ -22,8 +22,6 @@
     "RelicRenderTypesMixin",
     "ThrownTridentRenderStateMixin",
     "ThrownTridentRendererMixin",
-    "WaystoneLightMixin",
-    "WaystoneSectionRegionMixin",
     "WingsLayerMixin"
   ],
   "injectors": {

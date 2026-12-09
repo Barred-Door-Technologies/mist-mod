@@ -38,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
  *   { "defaultColor": "#B98CFF", "particles": [ ...entries in the cosmetic particle format... ] }
  *
  * Entries use the same fields as cosmetic particles (docs/ASSETS.md). Positions are measured from the
- * bottom center of the lodestone: "offset" moves the spawn point (x, up, z) and "spread" with "shape" spreads
+ * bottom center of the waystone's base block: "offset" moves the spawn point (x, up, z) and "spread" with "shape" spreads
  * it. A "$tint" color is the owner's Waystone Colors pick, or defaultColor when there is none.
  */
 public final class WaystoneParticles {

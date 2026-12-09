@@ -4,14 +4,14 @@ This is the contract between `mist-plugin` (Paper, server) and `mist-mod` (Fabri
 Both sides implement it by hand: Paper hands plugins raw `byte[]`, Fabric uses typed codecs.
 Change this file and both implementations together. src/main/java/com/mistsmp/mod/network/MistProtocol.java
 
-Current protocol version: **5**
+Current protocol version: **6**
 
 ## Principles
 
 - The server is the only source of truth. The client renders what it is told and never decides what a player owns.
 - The mod is inert unless the server registers the `mistsmp:hello` channel. On any other server it sends nothing.
 - No secrets, tokens or credentials ever cross this channel or live in the mod. This repo is public.
-- The protocol version changes when the wire format changes in a way older clients cannot read, or when the server depends on a new client feature to look right (4: waystones, which show a bare lodestone under the model on older mods). Other rendering or asset changes do not bump it.
+- The protocol version changes when the wire format changes in a way older clients cannot read, or when the server depends on a new client feature to look right (4: waystones, which show a bare lodestone under the model on older mods; 6: waystones moved to waxed copper grates, which older mods draw) Other rendering or asset changes do not bump it.
 
 ## Channel registration
 
@@ -52,7 +52,7 @@ All multi-byte integers are big-endian (Netty default).
 
 | Field | Type | Notes                                      |
 |---|---|--------------------------------------------|
-| protocolVersion | VarInt | The mod's protocol version, currently `4` |
+| protocolVersion | VarInt | The mod's protocol version, currently `6`  |
 | modVersion | String | e.g. `0.9.0`, for logging and support only |
 
 ### `mistsmp:welcome` (server to client)
@@ -103,12 +103,12 @@ The mod keeps the mapping until it disconnects (entity ids are not reused within
 
 ### `mistsmp:waystones` (server to client, mod 0.9.8+)
 
-Lodestones that are waystones, in the player's current world, with each one's particle color. 
-The mod stops drawing those lodestones and their block outline, so only the waystone model 
-(a display entity the plugin places on the lodestone) shows, and draws the waystone particles itself 
-(see ASSETS.md, Waystones). On the server they stay lodestones: collision, mining, and drops are unchanged. 
+Waxed copper grates that are waystones (lodestones before protocol 6), in the player's current world, with each one's particle color. 
+The mod stops drawing those blocks and their block outline, so only the waystone model 
+(a display entity the plugin places on the grate) shows, and draws the waystone particles itself 
+(see ASSETS.md, Waystones). On the server they stay grates: collision, mining, and drops are unchanged. 
 Only sent to players who are welcomed and have registered the channel. 
-Protocol 4 exists for this message: older mods would show a bare lodestone inside every waystone, so the server turns them away.
+Protocol 4 exists for this message: older mods would show a bare lodestone inside every waystone, so the server turns them away. Protocol 6 moved waystones from lodestones to waxed copper grates, because a lodestone hides its neighbors' faces and Sodium skipped the mod's fix for that, leaving see-through faces next to every waystone. Older mods would draw the grate, so the server turns them away too.
 5: spawn ward particles, which older mods don't draw)****
 
 | Field | Type |

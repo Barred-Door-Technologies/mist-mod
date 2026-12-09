@@ -9,7 +9,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
- * Server -> client. Lodestones that are waystones, in the player's current world, with each one's particle
+ * Server -> client. Waxed copper grates (lodestones before protocol 6) that are waystones,
  * color, so the mod can stop drawing them (only the waystone model shows) and draw their particles.
  * replaceAll is set on the first message after welcome and after a world change; later messages add, recolor
  * (an add for a waystone already known), and remove single waystones.

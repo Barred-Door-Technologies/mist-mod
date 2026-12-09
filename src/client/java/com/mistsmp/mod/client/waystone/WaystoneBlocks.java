@@ -19,10 +19,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
 /**
- * Lodestones that are waystones, as the server tells us (WaystonesPayload), with each one's particle color.
- * Those lodestones aren't drawn and get no outline, so only the waystone model (a display entity the server
- * places on them) shows, and WaystoneParticles draws their particles. On the server they're still lodestones:
- * collision, mining, and drops are unchanged.
+ * Waxed copper grates that are waystones, as the server tells us (WaystonesPayload), with each one's particle
+ * color. Those grates aren't drawn and get no outline, so only the waystone model (a display entity the server
+ * places on them) shows, and WaystoneParticles draws their particles. On the server they're still grates:
+ * collision, mining, and drops are unchanged. A grate hides none of its neighbors' faces and lets light through,
+ * so nothing next to an invisible waystone goes missing or dark, in any renderer.
  *
  * Read from the chunk meshing threads, so the map is concurrent.
  */
@@ -35,11 +36,11 @@ public final class WaystoneBlocks {
     }
 
     public static void init() {
-        // Every lodestone model is wrapped; the wrapper draws nothing at a waystone and the lodestone elsewhere.
+        // Every waxed copper grate model is wrapped; the wrapper draws nothing at a waystone and the grate elsewhere.
         ModelLoadingPlugin.register(context -> context.modifyBlockModelAfterBake().register((model, ctx) ->
-                ctx.state().is(Blocks.LODESTONE) ? new HiddenWaystoneModel(model) : model));
+                ctx.state().is(Blocks.WAXED_COPPER_GRATE) ? new HiddenWaystoneModel(model) : model));
 
-        // A lodestone-sized outline around an invisible block looks like a glitch; the model is the target.
+        // A block-sized outline around an invisible block looks like a glitch; the model is the target.
         LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, outline) -> !lookingAtWaystone());
     }
 

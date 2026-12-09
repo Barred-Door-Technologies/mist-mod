@@ -670,6 +670,6 @@ The waystone particles are drawn by the mod from `assets/mistsmp/waystone/partic
 ```
 
 - `particles`: entries in the custom particle format (see Custom particles). Only custom entries (with `texture` or `textures`) are used.
-- Positions are measured from the bottom center of the lodestone: `offset` moves the spawn point (x, up, z), and `spread` with `shape` spreads it around that point.
+- Positions are measured from the bottom center of the waystone's base block (a waxed copper grate): `offset` moves the spawn point (x, up, z), and `spread` with `shape` spreads it around that point.
 - `"color": "$tint"` uses the color the owner picked with Waystone Colors, or `defaultColor` when they haven't picked one.
 - Particles show within 32 blocks and follow the player's Particles setting. Changes show after F3+T.
