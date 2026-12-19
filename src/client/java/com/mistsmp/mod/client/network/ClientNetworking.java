@@ -1,18 +1,14 @@
 package com.mistsmp.mod.client.network;
 
+import com.mistsmp.mod.client.lore.LoreBookScreen;
+import com.mistsmp.mod.network.*;
+import com.mistsmp.mod.network.RelicProjectilesPayload;
 import lombok.extern.slf4j.Slf4j;
 
 import com.mistsmp.mod.client.relic.RelicProjectiles;
 import com.mistsmp.mod.client.relic.RelicSources;
 import com.mistsmp.mod.client.waystone.WaystoneBlocks;
-import com.mistsmp.mod.network.RelicProjectilesPayload;
 import com.mistsmp.mod.client.cosmetic.LoadoutCache;
-import com.mistsmp.mod.network.HelloPayload;
-import com.mistsmp.mod.network.LoadoutsPayload;
-import com.mistsmp.mod.network.MistProtocol;
-import com.mistsmp.mod.network.WaystonesPayload;
-import com.mistsmp.mod.network.WelcomePayload;
-import com.mistsmp.mod.network.EmittersPayload;
 import com.mistsmp.mod.client.cosmetic.particle.EmitterParticles;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -42,6 +38,7 @@ public final class ClientNetworking {
         PayloadTypeRegistry.clientboundPlay().register(RelicProjectilesPayload.TYPE, RelicProjectilesPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(WaystonesPayload.TYPE, WaystonesPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(EmittersPayload.TYPE, EmittersPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(LoreBookPayload.TYPE, LoreBookPayload.CODEC);
 
         // Step 2: only speak once the server has registered our channel.
         ServerboundPlayChannelEvents.REGISTER.register((listener, sender, client, channels) -> {
@@ -81,14 +78,25 @@ public final class ClientNetworking {
             }
         });
 
-        ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> {
-            ClientSession.reset();
-            LoadoutCache.clear();
-            RelicProjectiles.clear();
-            RelicSources.clear();
-            WaystoneBlocks.clear();
-            EmitterParticles.clear();
+        ClientPlayNetworking.registerGlobalReceiver(LoreBookPayload.TYPE, (payload, context) -> {
+            if (ClientSession.isWelcomed()) {
+                context.client().gui.setScreen(new LoreBookScreen(payload));
+            }
         });
+
+        // Start every connection clean. DISCONNECT already resets, but if a dropped connection ever skips it, the
+        // hello flag stays set and the client never answers the handshake again until the game restarts.
+        ClientPlayConnectionEvents.INIT.register((listener, client) -> resetSession());
+        ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> resetSession());
+    }
+
+    private static void resetSession() {
+        ClientSession.reset();
+        LoadoutCache.clear();
+        RelicProjectiles.clear();
+        RelicSources.clear();
+        WaystoneBlocks.clear();
+        EmitterParticles.clear();
     }
 
     private static String modVersion() {

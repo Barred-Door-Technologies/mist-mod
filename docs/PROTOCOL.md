@@ -141,6 +141,19 @@ after each world change (split into more messages, the rest with `replaceAll = f
 then one message per block added or removed. An add for a block the mod already has replaces its emitter. 
 The mod clears the list on disconnect.
 
+### `mistsmp:lore_book` (server to client, mod 1.0.2+)
+
+Opens the lore book screen. Sent when a player reads a lore book they hold, or a book in the archive. Only sent to clients that registered the channel; the server tells older clients to update instead, so the protocol version is unchanged.
+
+| Field | Type | Notes |
+|---|---|---|
+| bookId | Long | The book's id |
+| title | String | At most 64 characters |
+| body | String | At most 50,000 characters. Blank lines separate paragraphs |
+| footer | String | Shown in italics after the text, e.g. who returned it to the archive. Empty for none |
+
+The mod keeps the text only while the screen is open and never writes it to disk.
+
 ## Slots
 
 | Wire id | Slot | Renders when |
